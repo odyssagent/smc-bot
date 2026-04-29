@@ -3,19 +3,19 @@
 Intraday Backtest Summary
 ==================================================
 Symbols    : EURUSD, GBPUSD
-Trades     : 728
-Wins       : 329 (45.2%)
-Losses     : 388 (53.3%)
+Trades     : 916
+Wins       : 448 (48.9%)
+Losses     : 457 (49.9%)
 Breakeven  : 11
-Avg RR     : 0.42
+Avg RR     : 0.52
 Initial    : $10,000.00
 
 
 | Symbol | Trades | Wins | Losses | Win Rate | Avg RR |
 |---|---|---|---|---|---|
-| EURUSD | 362 | 177 | 185 | 48.9% | 0.49 |
-| GBPUSD | 366 | 152 | 214 | 41.5% | 0.36 |
+| EURUSD | 443 | 222 | 221 | 50.1% | 0.54 |
+| GBPUSD | 473 | 226 | 247 | 47.8% | 0.50 |
 
 symbol  trades  wins  losses  win_rate   avg_rr
-EURUSD     362   177     185  0.488950 0.491961
-GBPUSD     366   152     214  0.415301 0.357486
+EURUSD     443   222     221  0.501129 0.544560
+GBPUSD     473   226     247  0.477801 0.495603
