@@ -1,6 +1,6 @@
 """
 Market data fetcher using Twelve Data only (no yfinance/synthetic fallbacks).
-Supports 1d, 1h, 4h intervals.
+Supports 1d, 4h, 1h, 15min (m15) intervals.
 """
 import logging
 from datetime import datetime, timedelta
@@ -28,7 +28,7 @@ def _fetch_twelvedata(
 ) -> pd.DataFrame:
     """
     Fetches OHLCV from Twelve Data REST API.
-    interval: "1d" | "1h" | "4h"
+    interval: "1d" | "4h" | "1h" | "m15"
     Raises DataFetchError on failure.
     """
     if not TWELVEDATA_API_KEY:
@@ -45,8 +45,9 @@ def _fetch_twelvedata(
     # Twelve Data free tier: max 5000 data points per request
     outputsize = min(5000, {
         "1d":  int(years * 260),
-        "1h":  int(years * 260 * 8),
         "4h":  int(years * 260 * 6),
+        "1h":  int(years * 260 * 24),
+        "m15": int(years * 260 * 24 * 4),
     }[interval])
 
     end_date   = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -122,6 +123,31 @@ def fetch_all_timeframes(
         hourly = fetch_ohlcv(symbol_key, "1h", **kwargs)
         h4 = fetch_ohlcv(symbol_key, "4h", **kwargs)
         return {"daily": daily, "hourly": hourly, "h4": h4}
+    except DataFetchError as exc:
+        logger.error("Data fetch failed for %s: %s", symbol_key, exc)
+        raise
+
+
+def fetch_multi_timeframe(
+    symbol_key: str,
+    years: int = 2,
+    cache_dir: str = ".cache",
+    force_refresh: bool = False,
+) -> dict:
+    """
+    Fetch all four timeframes for intraday trading.
+    Returns dict: {daily, h4, h1, m15}
+    """
+    kwargs = dict(years=years, cache_dir=cache_dir, force_refresh=force_refresh)
+
+    try:
+        daily = fetch_ohlcv(symbol_key, "1d", **kwargs)
+        h4    = fetch_ohlcv(symbol_key, "4h", **kwargs)
+        h1    = fetch_ohlcv(symbol_key, "1h", **kwargs)
+        m15   = fetch_ohlcv(symbol_key, "m15", **kwargs)
+        logger.info("Loaded all timeframes for %s: d=%d h4=%d h1=%d m15=%d",
+                    symbol_key, len(daily), len(h4), len(h1), len(m15))
+        return {"daily": daily, "h4": h4, "h1": h1, "m15": m15}
     except DataFetchError as exc:
         logger.error("Data fetch failed for %s: %s", symbol_key, exc)
         raise

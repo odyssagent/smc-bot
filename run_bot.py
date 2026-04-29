@@ -7,6 +7,7 @@ def main():
     parser = argparse.ArgumentParser(description="SMC Trading Bot")
     parser.add_argument("--testnet", action="store_true")
     parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--intraday", action="store_true", help="Run intraday (H1/M15) strategy")
     args = parser.parse_args()
 
     log_path = os.path.join(os.path.dirname(__file__), "smc_bot.log")
@@ -28,9 +29,10 @@ def main():
     from bot.monitor  import MarketMonitor
 
     executor = OstiumExecutor(private_key, rpc_url, use_testnet=use_testnet)
-    monitor  = MarketMonitor(executor, wallet_address)
+    monitor  = MarketMonitor(executor, wallet_address, intraday=args.intraday)
 
-    print(f"[*] SMC Bot starting ({'TESTNET' if use_testnet else 'MAINNET'}) ...")
+    mode = "INTRADAY" if args.intraday else "DAILY"
+    print(f"[*] SMC Bot starting ({mode} | {'TESTNET' if use_testnet else 'MAINNET'}) ...")
     asyncio.run(monitor.run())
 
 if __name__ == "__main__":
