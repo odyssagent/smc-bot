@@ -114,8 +114,8 @@ class BacktestEngine:
         avg_rr   = total_rr_sum / n if n > 0 else 0.0
 
         logger.info(
-            "  %s: %d trades | W={} L={} WR={:.0%} avg_rr={:.2f}",
-            symbol_key, n, wins, losses, win_rate, avg_rr,
+            "  %s: %d trades | W=%d L=%d WR=%.0f%% avg_rr=%.2f",
+            symbol_key, n, wins, losses, win_rate * 100, avg_rr,
         )
         return dict(
             symbol=symbol_key,
