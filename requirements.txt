@@ -1,0 +1,7 @@
+pandas
+numpy
+pytz
+python-dotenv
+ostium-python-sdk
+web3
+twelvedata
